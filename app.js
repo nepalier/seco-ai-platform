@@ -1,28 +1,30 @@
-const express = require('express');
-const dotenv = require('dotenv');
-const path = require('path');
+/**
+ * Application bootstrap file for the SECO AI Platform.
+ * @module app
+ */
 
-dotenv.config();
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const path = require('path');
+const { appConfig } = require('./config/app');
+const { logger } = require('./config/logger');
+const { router } = require('./routes');
+const { requestLogger } = require('./middleware/requestLogger');
+const { rateLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
+app.use(helmet());
+app.use(cors({ origin: appConfig.corsOrigin }));
+app.use(rateLimiter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(requestLogger);
 
-app.get('/', (req, res) => {
-  res.json({
-    name: 'seco-ai-platform',
-    status: 'running',
-    message: 'Starter architecture is ready.'
-  });
-});
+app.use('/', router);
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'OK' });
-});
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(appConfig.port, () => {
+  logger.info(`Server running on http://localhost:${appConfig.port} in ${appConfig.nodeEnv} mode`);
 });
