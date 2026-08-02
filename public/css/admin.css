@@ -1,0 +1,69 @@
+:root {
+  --seco-primary: #0f5da8;
+  --seco-accent: #1b75bc;
+  --seco-sidebar: #082f55;
+}
+
+body {
+  color: #172033;
+  min-width: 320px;
+}
+
+a { color: var(--seco-primary); }
+.btn-primary { --bs-btn-bg: var(--seco-primary); --bs-btn-border-color: var(--seco-primary); }
+
+.sidebar { background: linear-gradient(180deg, var(--seco-sidebar), #061f38); }
+.sidebar .offcanvas-header { min-height: 65px; }
+.sidebar .nav-link { color: rgba(255, 255, 255, .78); padding: .65rem .8rem; }
+.sidebar .nav-link:hover,
+.sidebar .nav-link:focus { color: #fff; background: rgba(255, 255, 255, .09); }
+.sidebar .nav-link.active { color: #fff; background: var(--seco-primary); }
+.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; background: var(--seco-primary); font-weight: 700; }
+.dashboard-card { transition: transform .18s ease, box-shadow .18s ease; }
+.dashboard-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1.2rem rgba(15, 93, 168, .12) !important; }
+.status-dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; margin-top: .35rem; }
+.analytics-chart { position: relative; min-height: 300px; }
+.log-message { min-width: 18rem; max-width: 42rem; white-space: normal; overflow-wrap: anywhere; }
+.log-details { width: min(42rem, 70vw); max-height: 16rem; overflow: auto; padding: .75rem; border-radius: .375rem; color: #dbeafe; background: #101827; font-size: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Compatibility for existing admin module views. */
+.panel, .table-wrap { background: #fff; border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: 1.25rem; }
+.table-wrap { overflow-x: auto; }
+.actions, .filters, .tabs { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1rem; }
+.button, .form button, .filters button, .tabs button { display: inline-block; padding: .5rem .85rem; border: 1px solid var(--seco-primary); border-radius: .375rem; color: #fff; background: var(--seco-primary); text-decoration: none; }
+.form { display: grid; gap: 1rem; max-width: 720px; }
+.form label { display: grid; gap: .4rem; font-weight: 600; }
+.form input, .form select, .form textarea, .filters input, .filters select { width: 100%; padding: .55rem .7rem; border: 1px solid var(--bs-border-color); border-radius: .375rem; background: #fff; }
+.form textarea { min-height: 110px; }
+.table-wrap table { width: 100%; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { padding: .75rem; border-bottom: 1px solid var(--bs-border-color); text-align: left; white-space: nowrap; }
+.table-wrap th { color: var(--bs-secondary-color); font-weight: 600; }
+.detail-grid, .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.messages { display: grid; gap: .75rem; margin-top: 1.25rem; }
+.message { max-width: 75%; padding: .9rem; border-radius: .75rem; background: #fff; border: 1px solid var(--bs-border-color); }
+.message.user { margin-left: auto; background: #e7f2fc; }
+.message p { white-space: pre-wrap; }
+
+.login-page { min-height: 100vh; display: grid; place-items: center; background: #eef4fa; }
+.login-card { width: min(400px, 92vw); padding: 2rem; border-radius: 1rem; background: #fff; box-shadow: 0 1rem 3rem rgba(8, 47, 85, .15); }
+.login-card label { display: grid; gap: .35rem; margin: 1rem 0; }
+.login-card input { width: 100%; padding: .6rem .75rem; border: 1px solid var(--bs-border-color); border-radius: .375rem; }
+.login-card button { width: 100%; padding: .6rem; border: 0; border-radius: .375rem; color: #fff; background: var(--seco-primary); }
+.alert { padding: .75rem; border-radius: .375rem; color: #842029; background: #f8d7da; }
+dl { display: grid; grid-template-columns: 140px 1fr; }
+dt { font-weight: 700; }
+
+@media (min-width: 992px) {
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: 16.666667%; height: 100vh; visibility: visible !important; transform: none !important; }
+  .sidebar .offcanvas-body { overflow-y: auto; }
+}
+
+@media (max-width: 767.98px) {
+  .detail-grid, .chart-grid { grid-template-columns: 1fr; }
+  .message { max-width: 90%; }
+  dl { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-card { transition: none; }
+}

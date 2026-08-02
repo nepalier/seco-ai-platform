@@ -1,0 +1,16 @@
+<% const crumbs = typeof breadcrumbs !== 'undefined' && Array.isArray(breadcrumbs)
+  ? breadcrumbs
+  : [{ label: 'Dashboard', href: '/admin' }, { label: title }]; %>
+<nav aria-label="Breadcrumb">
+  <ol class="breadcrumb mb-4">
+    <% crumbs.forEach((crumb, index) => { const current = index === crumbs.length - 1; %>
+      <li class="breadcrumb-item <%= current ? 'active' : '' %>" <%- current ? 'aria-current="page"' : '' %>>
+        <% if (!current && crumb.href) { %>
+          <a href="<%= crumb.href %>"><%= crumb.label %></a>
+        <% } else { %>
+          <%= crumb.label %>
+        <% } %>
+      </li>
+    <% }) %>
+  </ol>
+</nav>

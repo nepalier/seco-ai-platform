@@ -1,0 +1,38 @@
+<% const cards = [
+  { label: "Today's Chats", value: stats.todayChats, tone: 'primary' },
+  { label: 'Users', value: stats.users, tone: 'success' },
+  { label: 'Knowledge Count', value: stats.knowledgeCount, tone: 'info' },
+  { label: 'AI Usage', value: stats.aiUsage, tone: 'primary' },
+  { label: 'Conversations', value: stats.conversationCount, tone: 'secondary' },
+  { label: 'Estimated Cost', value: '$' + Number(stats.estimatedCost || 0).toFixed(4), tone: 'warning' }
+]; %>
+
+<section aria-labelledby="overview-heading">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 id="overview-heading" class="h3 mb-1">Dashboard Overview</h1>
+      <p class="text-body-secondary mb-0">Current SECO AI Platform activity and usage.</p>
+    </div>
+    <span class="badge text-bg-light border px-3 py-2">
+      Updated <%= new Date().toLocaleTimeString() %>
+    </span>
+  </div>
+
+  <div class="row g-3">
+    <% cards.forEach(card => { %>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card dashboard-card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <p class="text-body-secondary mb-2"><%= card.label %></p>
+                <div class="h3 mb-0 fw-bold text-break"><%= card.value %></div>
+              </div>
+              <span class="status-dot bg-<%= card.tone %>" aria-hidden="true"></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    <% }) %>
+  </div>
+</section>

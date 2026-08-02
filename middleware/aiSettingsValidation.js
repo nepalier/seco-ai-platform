@@ -1,0 +1,4 @@
+/** Validation rules for non-secret AI gateway settings. */
+'use strict';const {body}=require('express-validator');const providers=['openai','gemini','claude'];
+const aiSettingsValidation=[body('defaultProvider').isIn(providers).withMessage('Select a valid default provider.'),body('temperature').isFloat({min:0,max:2}).withMessage('Temperature must be between 0 and 2.').toFloat(),body('maxTokens').isInt({min:1,max:32768}).withMessage('Maximum tokens must be between 1 and 32768.').toInt(),body('timeout').isInt({min:1000,max:120000}).withMessage('Timeout must be between 1,000 and 120,000 milliseconds.').toInt(),body('fallbackFirst').isIn(providers).withMessage('Select a valid first provider.'),body('fallbackSecond').isIn(providers).withMessage('Select a valid second provider.'),body('fallbackThird').isIn(providers).withMessage('Select a valid third provider.')];
+module.exports={aiSettingsValidation};

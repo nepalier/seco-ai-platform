@@ -1,0 +1,11 @@
+<div class="card border-0 shadow-sm"><div class="card-body p-4">
+  <% if (errors.length) { %><div class="alert alert-danger" role="alert"><ul class="mb-0"><% errors.forEach(error=>{ %><li><%= error %></li><% }) %></ul></div><% } %>
+  <form method="post" action="/admin/users" class="row g-3" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="col-md-6"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" value="<%= values.name||'' %>" minlength="2" maxlength="120" required></div>
+    <div class="col-md-6"><label class="form-label" for="email">Email</label><input class="form-control" id="email" type="email" name="email" value="<%= values.email||'' %>" maxlength="255" required></div>
+    <div class="col-md-6"><label class="form-label" for="password">Password</label><input class="form-control" id="password" type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required><div class="form-text">Use uppercase, lowercase, number, and special characters.</div></div>
+    <div class="col-md-6"><label class="form-label" for="role">Role</label><select class="form-select" id="role" name="roleId" required><option value="">Select role</option><% roles.forEach(role=>{ %><option value="<%= role.id %>" <%= Number(values.roleId)===Number(role.id)?'selected':'' %>><%= role.name %></option><% }) %></select></div>
+    <div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit">Create User</button><a class="btn btn-outline-secondary" href="/admin/users">Cancel</a></div>
+  </form>
+</div></div>

@@ -1,0 +1,37 @@
+<aside class="sidebar offcanvas-lg offcanvas-start col-lg-2 p-0 text-bg-dark"
+       tabindex="-1" id="adminSidebar" aria-labelledby="adminSidebarLabel">
+  <div class="offcanvas-header border-bottom border-light border-opacity-10">
+    <a id="adminSidebarLabel" class="navbar-brand fw-bold text-white" href="/admin">
+      SECO <span class="text-info">AI</span>
+    </a>
+    <button type="button" class="btn-close btn-close-white d-lg-none"
+            data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar"
+            aria-label="Close navigation"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column p-3">
+    <nav class="nav nav-pills flex-column gap-1" aria-label="Administration">
+      <a class="nav-link <%= active === 'dashboard' ? 'active' : '' %>" href="/admin">Dashboard</a>
+      <a class="nav-link <%= active === 'conversations' ? 'active' : '' %>" href="/admin/conversations">Conversations</a>
+      <a class="nav-link <%= active === 'knowledge' ? 'active' : '' %>" href="/admin/knowledge">Knowledge Base</a>
+      <% if (user.role.slug !== 'support') { %>
+        <a class="nav-link <%= active === 'documents' ? 'active' : '' %>" href="/admin/documents">Documents</a>
+      <% } %>
+      <% if (user.role.slug === 'administrator') { %>
+        <a class="nav-link <%= active === 'users' ? 'active' : '' %>" href="/admin/users">Users</a>
+      <% } %>
+      <% if (user.role.slug !== 'support') { %>
+        <a class="nav-link <%= active === 'analytics' ? 'active' : '' %>" href="/admin/analytics">Analytics</a>
+      <% } %>
+      <% if (user.role.slug === 'administrator') { %>
+        <a class="nav-link <%= active === 'ai' ? 'active' : '' %>" href="/admin/settings/ai">AI Providers</a>
+        <a class="nav-link <%= active === 'settings' ? 'active' : '' %>" href="/admin/settings">Settings</a>
+        <a class="nav-link <%= active === 'logs' ? 'active' : '' %>" href="/admin/logs">Logs</a>
+      <% } %>
+      <a class="nav-link <%= active === 'profile' ? 'active' : '' %>" href="/admin/profile">Profile</a>
+    </nav>
+    <form class="mt-auto pt-4" action="/admin/logout" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-outline-light w-100" type="submit">Logout</button>
+    </form>
+  </div>
+</aside>

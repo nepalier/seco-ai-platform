@@ -1,0 +1,8 @@
+/** Private Multer upload middleware for knowledge documents. */
+'use strict';const fs=require('node:fs');const path=require('node:path');const {randomUUID}=require('node:crypto');const multer=require('multer');
+const directory=path.resolve(process.env.KNOWLEDGE_UPLOAD_PATH||'uploads/knowledge');const publicDirectory=path.resolve('public');const relative=path.relative(publicDirectory,directory);if(relative===''||(!relative.startsWith('..')&&!path.isAbsolute(relative)))throw new Error('Knowledge uploads must be outside public.');fs.mkdirSync(directory,{recursive:true,mode:0o700});
+const types={'.pdf':'application/pdf','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.txt':'text/plain'};
+const storage=multer.diskStorage({destination:(req,file,done)=>done(null,directory),filename:(req,file,done)=>done(null,`${randomUUID()}${path.extname(file.originalname).toLowerCase()}`)});
+const upload=multer({storage,limits:{fileSize:20*1024*1024,files:1,fields:10},fileFilter:(req,file,done)=>{const ext=path.extname(file.originalname).toLowerCase();if(!types[ext]||types[ext]!==file.mimetype){const error=new Error('Only valid PDF, DOCX, and TXT files are allowed.');error.statusCode=400;error.code='INVALID_KNOWLEDGE_FILE';return done(error);}done(null,true);}});
+function cleanupKnowledgeUpload(error,req,res,next){if(!req.file?.path)return next(error);fs.promises.unlink(req.file.path).catch(unlinkError=>{if(unlinkError.code!=='ENOENT')error.cleanupError=unlinkError;}).finally(()=>next(error));}
+module.exports={knowledgeUpload:upload.single('document'),cleanupKnowledgeUpload,knowledgeUploadDirectory:directory};
