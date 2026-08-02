@@ -96,3 +96,34 @@ Run `database/migrations/*.sql` in numeric order and then `npm run seed`. The id
 Authentication endpoints are `/auth/login`, `/auth/refresh`, `/auth/logout`, and `/auth/change-password`. Role-protected CRUD is under `/api/users`; Administrator and Manager may use it. Refresh tokens are stored only as SHA-256 digests, rotated on refresh, and revoked on logout or password change.
 
 For cPanel, choose Node.js 22, set `app.js` as the startup file, copy the variables from `.env.example`, run `npm ci --omit=dev`, apply migrations and seed, then restart the application.
+
+## Step 4: customer chat widget
+
+Apply `database/migrations/004_create_customer_chat.sql`, then embed the production loader with one script. It discovers and loads its stylesheet and SDK automatically:
+
+```html
+<script src="https://support.example.com/widget/widget.js"></script>
+<script>
+  SECOChat.init({
+    apiBaseUrl: 'https://support.example.com',
+    title: 'SECO AI Assistant',
+    logoUrl: 'https://support.example.com/images/seco-logo.png'
+  });
+</script>
+```
+
+Or use a literal single tag with automatic initialization:
+
+```html
+<script src="https://support.example.com/widget/widget.js" data-auto-init="true" data-api-url="https://support.example.com" defer></script>
+```
+
+For a strict Content Security Policy, use the data-attribute form or host initialization in an external JavaScript file. The SDK exposes `SECOChat.init()`, `open()`, `close()`, `send(message)`, and `destroy()`. It stores the visitor UUID, current conversation, and up to ten session IDs in `localStorage`; messages remain authoritative in MySQL and are restored from the API.
+
+The widget expects these public JSON endpoints:
+
+- `POST /api/chat/start` with `{ "visitorId": "uuid" }`
+- `POST /api/chat/message` with `{ "conversationId": "id", "visitorId": "uuid", "message": "text" }`
+- `GET /api/chat/history/:conversationId?visitorId=uuid`
+
+The backend implements these endpoints using the standard `{ "success": true, "message": "...", "data": {} }` envelope. It is AI-agnostic; Step 5 can replace the neutral acknowledgement inside `ConversationService` without changing the widget.

@@ -27,3 +27,11 @@ Statuses: `active`, `inactive`, `suspended`. Password hashes and token digests a
 ```bash
 curl -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" -d '{"email":"admin@seco.com.np","password":"Admin@123"}'
 ```
+
+## Customer chat widget contract
+
+- `POST /api/chat/start` accepts `visitorId` and returns `conversationId`.
+- `POST /api/chat/message` accepts `conversationId`, `visitorId`, and `message`; returns `reply`.
+- `GET /api/chat/history/:conversationId?visitorId=<uuid>` returns `messages`.
+
+Each history message contains `message`, `sender` (`visitor`, `system`, `agent`, or `assistant`), and `createdAt`. The API checks the visitor UUID against conversation ownership on all operations to prevent cross-visitor access. Apply migration `004_create_customer_chat.sql` before using these endpoints.

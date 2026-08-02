@@ -1,0 +1,6 @@
+/** Public customer chat API controller. @module controllers/CustomerChatController */
+const service=require('../services/ConversationService');const {successResponse}=require('../middleware/response');const {logger}=require('../config/logger');
+/** Start conversation. */ async function start(req,res,next){try{const data=await service.start({uuid:req.body.visitorId,ip:req.ip,browser:req.get('User-Agent'),platform:req.body.platform,language:req.body.language||req.get('Accept-Language')?.split(',')[0]});logger.info({event:'chat_started',conversationId:data.conversationId,visitorId:data.visitorId});res.status(201).json(successResponse('Conversation started',data));}catch(e){next(e);}}
+/** Send visitor message. */ async function message(req,res,next){try{const data=await service.send(req.body);logger.info({event:'chat_message',conversationId:req.body.conversationId});res.json(successResponse('Message sent',data));}catch(e){next(e);}}
+/** Fetch conversation history. */ async function history(req,res,next){try{res.json(successResponse('Conversation history retrieved',await service.history(req.params.conversationId,req.query.visitorId)));}catch(e){next(e);}}
+module.exports={start,message,history};

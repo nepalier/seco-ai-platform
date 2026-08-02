@@ -20,7 +20,11 @@ app.use(cors({ origin: appConfig.corsOrigin }));
 app.use(rateLimiter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: appConfig.nodeEnv === 'production' ? '7d' : 0,
+  immutable: appConfig.nodeEnv === 'production',
+  etag: true,
+}));
 app.use(requestLogger);
 
 app.use('/', router);
