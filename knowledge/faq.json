@@ -1,0 +1,11 @@
+{
+  "source": "https://www.seco.com.np/",
+  "retrievedAt": "2026-08-02",
+  "items": [
+    {"id":"faq-services","title":"What services does SECO provide?","content":"SECO provides e-governance, periodic development planning, custom software development, hydropower consulting, infrastructure engineering, and data collection and survey services.","keywords":["FAQ","services"]},
+    {"id":"faq-location","title":"Where is SECO located?","content":"The headquarters is in Ravibhawan-14, Kathmandu, and the branch office is in Hetauda-2, Makawanpur, Nepal.","keywords":["FAQ","location","office"]},
+    {"id":"faq-contact","title":"How can I contact SECO?","content":"Email info@seco.com.np or call +977-1-4961310 for the Kathmandu headquarters. The Hetauda branch phone is +977-57-523787.","keywords":["FAQ","contact","email","phone"]},
+    {"id":"faq-software","title":"Does SECO develop custom software?","content":"Yes. SECO develops government and enterprise systems, web and mobile portals, MIS and ERP platforms, analytics tools, and workflow automation solutions.","keywords":["FAQ","software","MIS","ERP"]},
+    {"id":"faq-hydropower","title":"Does SECO prepare hydropower DPRs?","content":"Yes. Its hydropower services include feasibility studies, DPR preparation, hydrological analysis, engineering design, environmental assessment, and financial modelling.","keywords":["FAQ","hydropower","DPR"]}
+  ]
+}

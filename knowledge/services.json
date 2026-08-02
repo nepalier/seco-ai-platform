@@ -1,0 +1,12 @@
+{
+  "source": "https://www.seco.com.np/",
+  "retrievedAt": "2026-08-02",
+  "items": [
+    {"id":"service-egovernance","title":"E-Governance and Digital Transformation","content":"Municipal digital profiles, e-governance master plans, citizen service portals, mobile applications, GIS integrations, and real-time dashboards for public institutions.","keywords":["e-governance","municipality","GIS","digital profile"]},
+    {"id":"service-planning","title":"Periodic Development Planning","content":"Five-year municipal and rural-municipal planning including baseline studies, stakeholder consultation, sector analysis, project budgeting, monitoring frameworks, and GIS-based spatial planning.","keywords":["periodic plan","municipality","planning","baseline"]},
+    {"id":"service-software","title":"Custom Software Development","content":"Government and enterprise systems including ERP, MIS, citizen portals, analytics platforms, document management, workflow automation, hospital management, and school management solutions.","keywords":["software","ERP","MIS","portal","automation"]},
+    {"id":"service-hydropower","title":"Hydropower Development","content":"Feasibility studies, detailed project reports, hydrological analysis, civil and electromechanical design, environmental assessment, financial modelling, and construction planning for hydropower projects.","keywords":["hydropower","DPR","feasibility","hydrology"]},
+    {"id":"service-infrastructure","title":"Infrastructure Engineering","content":"Road and highway design, bridge engineering, airport planning, water and irrigation systems, public building design, site investigation, structural analysis, and construction supervision.","keywords":["infrastructure","roads","bridges","airport","water"]},
+    {"id":"service-survey","title":"Data Collection and Survey","content":"Household and socio-economic surveys, hydrological data collection, topographic surveys, infrastructure assessments, environmental studies, GIS mapping, statistical analysis, and drone-based surveys.","keywords":["survey","data collection","GIS","mapping","drone"]}
+  ]
+}

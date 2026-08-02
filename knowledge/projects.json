@@ -1,0 +1,11 @@
+{
+  "source": "https://www.seco.com.np/",
+  "retrievedAt": "2026-08-02",
+  "items": [
+    {"id":"project-gharkhola","title":"Gharkhola Hydropower DPR","content":"Detailed project report consulting for the 14 MW Gharkhola Hydropower project, listed by SECO among its major hydropower assignments.","keywords":["Gharkhola","hydropower","14 MW","DPR"]},
+    {"id":"project-chepe","title":"Chepe Khola Hydropower","content":"Hydropower consulting assignments for the 8.63 MW Chepe Khola project include a detailed project report and feasibility study.","keywords":["Chepe Khola","hydropower","8.63 MW","feasibility"]},
+    {"id":"project-digital","title":"Municipal Digital Transformation","content":"SECO's portfolio includes more than 25 municipal digital profiles, municipal website upgrades, e-governance master plans, citizen portals, GIS integrations, and real-time dashboards.","keywords":["municipal","digital profile","e-governance","GIS"]},
+    {"id":"project-government-software","title":"Government Information Systems","content":"Projects include the Industry Management Information System and Industry and Commerce Administration System, as well as hospital, school, and municipal document management systems.","keywords":["IMIS","ICAS","government software","information system"]},
+    {"id":"project-infrastructure","title":"Infrastructure Project Portfolio","content":"Published assignments include tourism road development, bridge DPR work, Bhadrapur Airport infrastructure, zipline infrastructure, municipal water supply, and irrigation networks.","keywords":["road","bridge","Bhadrapur Airport","water","irrigation"]}
+  ]
+}

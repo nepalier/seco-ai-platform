@@ -1,0 +1,10 @@
+{
+  "source": "https://www.seco.com.np/",
+  "retrievedAt": "2026-08-02",
+  "items": [
+    {"id":"company-overview","title":"About SECO","content":"Synergy Engineering and Consultants Pvt. Ltd. (SECO) is a Nepal-based engineering and ICT consulting company established in 2009 AD (2066 BS). It delivers digital transformation, planning, software, infrastructure, survey, and hydropower consulting services.","keywords":["SECO","company","Nepal","engineering","ICT"]},
+    {"id":"company-mission","title":"Vision and Mission","content":"SECO aims to be Nepal's leading technology-driven engineering consultancy. Its mission is to provide standards-based ICT and engineering solutions, enable digital transformation, and contribute to infrastructure and technology development.","keywords":["vision","mission","digital transformation"]},
+    {"id":"company-contact","title":"Contact Information","content":"SECO's headquarters is at Ravibhawan-14, Kathmandu, Nepal, phone +977-1-4961310. Its branch office is at Manaspath-503, Hetauda-2, Makawanpur, phone +977-57-523787. General email is info@seco.com.np.","keywords":["contact","Kathmandu","Hetauda","email","phone"]},
+    {"id":"company-capabilities","title":"Company Capabilities","content":"SECO reports more than 15 years of experience, over 150 completed projects, work across all seven provinces of Nepal, and experience serving government and development-sector clients.","keywords":["experience","projects","government","provinces"]}
+  ]
+}

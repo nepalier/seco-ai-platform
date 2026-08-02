@@ -4,6 +4,8 @@ const path = require('path');
 const { configureSecurity } = require('./config/security');
 const { applicationLogger, logStartup } = require('./config/logger');
 const { requestLogger } = require('./middleware/requestLogger');
+const knowledge=require('./controllers/KnowledgeApiController');
+const {knowledgeReindexAuth}=require('./middleware/knowledgeReindexAuth');
 
 dotenv.config();
 
@@ -28,6 +30,8 @@ app.get('/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ status: 'OK' });
 });
+app.post('/api/knowledge/reindex',knowledgeReindexAuth,knowledge.reindex);
+app.get('/api/knowledge/search',knowledge.search);
 
 app.use((req,res)=>res.status(404).json({success:false,message:'Route not found.'}));
 app.use((error,req,res,next)=>{
