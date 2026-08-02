@@ -1,0 +1,8 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {AIProviderHealth}=require('../services/AIProviderHealth');
+
+const keys=['OPENAI_API_KEY','GOOGLE_API_KEY','ANTHROPIC_API_KEY'];
+test('reports all three configured providers as OK',async()=>{const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));for(const key of keys)process.env[key]='test-key';const calls=[];const client={get:async(url,options)=>{calls.push({url,headers:options.headers});return{status:200};}};try{const result=await AIProviderHealth.checkAll(client);assert.equal(result.status,'OK');assert.deepEqual(result.providers.map(item=>[item.provider,item.status]),[['OpenAI','OK'],['Gemini','OK'],['Claude','OK']]);assert.equal(calls.length,3);assert.match(calls[0].headers.Authorization,/^Bearer /);assert.equal(calls[1].headers['x-goog-api-key'],'test-key');assert.equal(calls[2].headers['anthropic-version'],'2023-06-01');}finally{for(const key of keys)previous[key]===undefined?delete process.env[key]:process.env[key]=previous[key];}});
+test('reports missing credentials without contacting upstream',async()=>{const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));for(const key of keys)delete process.env[key];let called=false;try{const result=await AIProviderHealth.checkAll({get:async()=>{called=true;}});assert.equal(result.status,'DEGRADED');assert.equal(result.providers.every(item=>item.status==='NOT_CONFIGURED'),true);assert.equal(called,false);}finally{for(const key of keys)previous[key]===undefined?delete process.env[key]:process.env[key]=previous[key];}});
