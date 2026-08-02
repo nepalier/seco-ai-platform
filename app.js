@@ -1,14 +1,16 @@
 const express = require('express');
 const dotenv = require('dotenv');
 const path = require('path');
+const { configureSecurity } = require('./config/security');
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+configureSecurity(app);
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: false, limit: '64kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/', (req, res) => {
@@ -20,9 +22,14 @@ app.get('/', (req, res) => {
 });
 
 app.get('/health', (req, res) => {
+  res.set('Cache-Control', 'no-store');
   res.json({ status: 'OK' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = { app };
