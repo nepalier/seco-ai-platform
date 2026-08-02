@@ -20,12 +20,10 @@ app.use(express.urlencoded({ extended: false, limit: '64kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/', (req, res) => {
-  res.json({
-    name: 'seco-ai-platform',
-    status: 'running',
-    message: 'Starter architecture is ready.'
-  });
+  res.sendFile(path.join(__dirname,'public','index.html'));
 });
+app.get('/admin',(req,res)=>res.redirect(303,'/admin/login'));
+app.get('/admin/login',(req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
 
 app.get('/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
