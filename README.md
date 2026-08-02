@@ -127,3 +127,16 @@ The widget expects these public JSON endpoints:
 - `GET /api/chat/history/:conversationId?visitorId=uuid`
 
 The backend implements these endpoints using the standard `{ "success": true, "message": "...", "data": {} }` envelope. It is AI-agnostic; Step 5 can replace the neutral acknowledgement inside `ConversationService` without changing the widget.
+
+## Step 5: AI gateway
+
+Apply migrations `005_create_ai_gateway.sql` and `006_create_knowledge.sql`, then configure one or more server-side provider keys and the AI settings shown in `.env.example`. Provider keys, the system prompt, retrieved knowledge, and internal provider errors are never returned to the widget.
+
+The gateway searches MySQL knowledge, builds a grounded prompt with up to ten recent messages and a 4,000-token estimated context budget, checks its memory/MySQL cache, and tries OpenAI, Gemini, then Claude. `DEFAULT_AI_PROVIDER` can move one configured provider to the front of that fallback order.
+
+- `GET /api/ai/providers` returns safe configuration status.
+- `GET /api/ai/health` checks provider model access.
+- `GET /api/ai/usage` requires Administrator or Manager authentication and returns recent usage and aggregate token/cost totals.
+- `POST /api/chat/message` now invokes the knowledge-first gateway and returns only the answer, provider name, and cache status.
+
+Cost rates are configurable per million input/output tokens. Update them when provider pricing changes; stored costs are estimates based on provider-reported token usage.

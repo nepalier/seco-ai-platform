@@ -35,3 +35,11 @@ curl -X POST http://localhost:3000/auth/login -H "Content-Type: application/json
 - `GET /api/chat/history/:conversationId?visitorId=<uuid>` returns `messages`.
 
 Each history message contains `message`, `sender` (`visitor`, `system`, `agent`, or `assistant`), and `createdAt`. The API checks the visitor UUID against conversation ownership on all operations to prevent cross-visitor access. Apply migration `004_create_customer_chat.sql` before using these endpoints.
+
+## AI gateway
+
+- `GET /api/ai/providers` returns provider names and whether each is configured; no credentials are exposed.
+- `GET /api/ai/health` returns `OK`, `ERROR`, or `NOT_CONFIGURED` for OpenAI, Gemini, and Claude.
+- `GET /api/ai/usage?limit=100` requires an Administrator or Manager access token.
+
+Usage records include provider, model, prompt/completion tokens, estimated USD cost, latency, status, timestamp, and conversation ID. Apply migrations 005 and 006 before using the gateway.

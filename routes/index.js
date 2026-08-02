@@ -15,6 +15,7 @@ const { router: chatRouter } = require('./chat');
 const { router: knowledgeRouter } = require('./knowledge');
 const { router: usersRouter } = require('./users');
 const { router: customerChatRouter } = require('./customerChat');
+const { router: aiRouter } = require('./ai');
 
 const router = express.Router();
 
@@ -36,6 +37,7 @@ router.use('/chat', chatRouter);
 router.use('/knowledge', knowledgeRouter);
 router.use('/api/users', usersRouter);
 router.use('/api/chat', customerChatRouter);
+router.use('/api/ai', aiRouter);
 
 router.use(notFoundHandler);
 router.use(errorHandler);

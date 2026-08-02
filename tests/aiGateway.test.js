@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict');const {describe,it}=require('node:test');const {AIRouter}=require('../services/AIRouter');const {buildPrompt}=require('../services/PromptBuilder');const {trimMessages}=require('../services/TokenCounter');
+function provider(name,handler){return{getName:()=>name,isConfigured:()=>true,healthCheck:async()=> 'OK',sendMessage:handler};}
+const fakeCache={keyFor:()=> 'test-key',get:async()=>null,put:async()=>{}};
+describe('AI gateway',()=>{
+  it('falls back in provider priority order',async()=>{const calls=[];const router=new AIRouter([provider('openai',async()=>{calls.push('openai');throw new Error('down');}),provider('gemini',async()=>{calls.push('gemini');return{text:'fallback answer',promptTokens:10,completionTokens:3,model:'test'};}),provider('claude',async()=>{calls.push('claude');return{text:'unused'};})],{cache:fakeCache,logUsage:async()=>{}});const result=await router.send({conversationId:null,question:'test',knowledge:[],prompt:{}});assert.equal(result.provider,'gemini');assert.equal(result.answer,'fallback answer');assert.deepEqual(calls,['openai','gemini']);});
+  it('limits prompt history to ten messages',()=>{const history=Array.from({length:15},(_,i)=>({sender:i%2?'assistant':'visitor',message:`message ${i}`}));const prompt=buildPrompt({knowledge:[],history,question:'current'});assert.ok(prompt.messages.length<=11);assert.equal(prompt.messages.at(-1).content,'current');assert.ok(trimMessages(history).length<=10);});
+  it('returns configured health statuses',async()=>{const router=new AIRouter([provider('openai',async()=>({}))],{cache:fakeCache,logUsage:async()=>{}});assert.deepEqual(await router.health(),{openai:'OK'});});
+});
