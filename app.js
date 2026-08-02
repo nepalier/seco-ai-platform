@@ -25,6 +25,15 @@ app.use(requestLogger);
 
 app.use('/', router);
 
-app.listen(appConfig.port, () => {
-  logger.info(`Server running on http://localhost:${appConfig.port} in ${appConfig.nodeEnv} mode`);
-});
+if (require.main === module) {
+  app.listen(appConfig.port, () => {
+    logger.info({
+      event: 'server_started',
+      port: appConfig.port,
+      environment: appConfig.nodeEnv,
+      message: `Server running on http://localhost:${appConfig.port} in ${appConfig.nodeEnv} mode`,
+    });
+  });
+}
+
+module.exports = { app };

@@ -1,22 +1,11 @@
-/**
- * Authentication controller.
- * @module controllers/AuthController
- */
-
-const { successResponse } = require('../middleware/response');
-
-/**
- * Handles authentication-related requests.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- */
-function login(req, res) {
-  res.json(
-    successResponse('Login successful', {
-      status: 'OK',
-      action: 'login',
-    })
-  );
-}
-
-module.exports = { login };
+/** Authentication controller. @module controllers/AuthController */
+const crypto=require('crypto');const bcrypt=require('bcrypt');const jwt=require('jsonwebtoken');
+const {appConfig}=require('../config/app');const {logger}=require('../config/logger');const {User}=require('../models/User');const {RefreshToken}=require('../models/RefreshToken');const {successResponse}=require('../middleware/response');const {UnauthorizedError,ForbiddenError}=require('../middleware/errorHandler');
+const digest=(t)=>crypto.createHash('sha256').update(t).digest('hex');
+function checkSecrets(){if(!appConfig.jwtSecret||!appConfig.jwtRefreshSecret)throw new Error('JWT secrets are not configured');}
+/** Issue and persist a token pair. */ async function issue(user){checkSecrets();const base={sub:String(user.id),email:user.email,role:user.role.slug};const accessToken=jwt.sign({...base,type:'access'},appConfig.jwtSecret,{expiresIn:appConfig.jwtExpiresIn,issuer:'seco-ai-platform',audience:'seco-api'});const jti=crypto.randomUUID();const refreshToken=jwt.sign({...base,type:'refresh'},appConfig.jwtRefreshSecret,{expiresIn:appConfig.jwtRefreshExpiresIn,jwtid:jti,issuer:'seco-ai-platform',audience:'seco-api'});const d=jwt.decode(refreshToken);await RefreshToken.create({userId:user.id,jti,tokenHash:digest(refreshToken),expiresAt:new Date(d.exp*1000)});return {accessToken,refreshToken,tokenType:'Bearer',expiresIn:appConfig.jwtExpiresIn};}
+/** Authenticate credentials. */ async function login(req,res,next){try{const email=req.body.email.trim().toLowerCase();const user=await User.findAuthByEmail(email);if(!user||user.status!=='active'||!(await bcrypt.compare(req.body.password,user.passwordHash))){logger.warn({event:'login_failed',email,ip:req.ip});throw new UnauthorizedError('Invalid email or password.');}const safe={...user};delete safe.passwordHash;logger.info({event:'login_success',userId:user.id});res.json(successResponse('Login successful',{user:safe,tokens:await issue(user)}));}catch(e){next(e);}}
+/** Rotate refresh token. */ async function refresh(req,res,next){try{checkSecrets();const token=req.body.refreshToken;const p=jwt.verify(token,appConfig.jwtRefreshSecret,{issuer:'seco-ai-platform',audience:'seco-api'});if(p.type!=='refresh')throw new UnauthorizedError('Invalid refresh token.');const stored=await RefreshToken.findActive(p.jti,digest(token));if(!stored)throw new UnauthorizedError('Refresh token is invalid or revoked.');const user=await User.findById(stored.userId);if(!user||user.status!=='active')throw new ForbiddenError('User account is not active.');await RefreshToken.revoke(p.jti);res.json(successResponse('Token refreshed successfully',{tokens:await issue(user)}));}catch(e){if(['JsonWebTokenError','TokenExpiredError'].includes(e.name))return next(new UnauthorizedError('Invalid or expired refresh token.'));next(e);}}
+/** Revoke a refresh token. */ async function logout(req,res,next){try{const p=jwt.verify(req.body.refreshToken,appConfig.jwtRefreshSecret,{issuer:'seco-ai-platform',audience:'seco-api'});if(p.type==='refresh')await RefreshToken.revoke(p.jti);logger.info({event:'logout',userId:req.user.id});res.json(successResponse('Logout successful'));}catch(e){if(['JsonWebTokenError','TokenExpiredError'].includes(e.name))return next(new UnauthorizedError('Invalid or expired refresh token.'));next(e);}}
+/** Change password and revoke sessions. */ async function changePassword(req,res,next){try{const user=await User.findAuthByEmail(req.user.email);if(!user||!(await bcrypt.compare(req.body.currentPassword,user.passwordHash)))throw new UnauthorizedError('Current password is incorrect.');await User.updatePassword(req.user.id,await bcrypt.hash(req.body.newPassword,appConfig.bcryptRounds));await RefreshToken.revokeAllForUser(req.user.id);logger.info({event:'password_changed',userId:req.user.id});res.json(successResponse('Password changed successfully. Please log in again.'));}catch(e){next(e);}}
+module.exports={login,refresh,logout,changePassword};

@@ -13,6 +13,7 @@ const { router: authRouter } = require('./auth');
 const { router: adminRouter } = require('./admin');
 const { router: chatRouter } = require('./chat');
 const { router: knowledgeRouter } = require('./knowledge');
+const { router: usersRouter } = require('./users');
 
 const router = express.Router();
 
@@ -32,6 +33,7 @@ router.use('/auth', authRouter);
 router.use('/admin', adminRouter);
 router.use('/chat', chatRouter);
 router.use('/knowledge', knowledgeRouter);
+router.use('/api/users', usersRouter);
 
 router.use(notFoundHandler);
 router.use(errorHandler);

@@ -3,17 +3,18 @@
  * @module middleware/notFoundHandler
  */
 
-const { errorResponse } = require('./response');
+const { NotFoundError } = require('./errorHandler');
 
 /**
- * Returns a 404 response for unresolved routes.
+ * Creates a structured 404 error so the centralized global error handler can
+ * return the standard JSON response contract.
+ *
  * @param {import('express').Request} req
  * @param {import('express').Response} res
  * @param {import('express').NextFunction} next
  */
 function notFoundHandler(req, res, next) {
-  const message = `Route not found: ${req.originalUrl}`;
-  res.status(404).json(errorResponse(message, [message]));
+  next(new NotFoundError(`Route not found: ${req.originalUrl}`));
 }
 
 module.exports = { notFoundHandler };

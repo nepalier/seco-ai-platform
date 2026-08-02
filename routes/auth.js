@@ -1,13 +1,4 @@
-/**
- * Authentication routes.
- * @module routes/auth
- */
-
-const express = require('express');
-const { login } = require('../controllers/AuthController');
-
-const router = express.Router();
-
-router.post('/login', login);
-
-module.exports = { router };
+/** Authentication routes. @module routes/auth */
+const express=require('express');const {body}=require('express-validator');const c=require('../controllers/AuthController');const {validate}=require('../middleware/validate');const {authenticate}=require('../middleware/authenticate');const router=express.Router();
+const strong=(f)=>body(f).isString().isLength({min:8,max:72}).matches(/[a-z]/).matches(/[A-Z]/).matches(/\d/).matches(/[^A-Za-z0-9]/).withMessage('Password must be 8-72 characters and include upper, lower, number, and special character.');
+router.post('/login',[body('email').isEmail().normalizeEmail(),body('password').isString().isLength({min:1,max:72})],validate,c.login);router.post('/refresh',[body('refreshToken').isString().notEmpty()],validate,c.refresh);router.post('/logout',authenticate,[body('refreshToken').isString().notEmpty()],validate,c.logout);router.post('/change-password',authenticate,[strong('currentPassword'),strong('newPassword').custom((v,{req})=>v!==req.body.currentPassword).withMessage('New password must differ from current password.')],validate,c.changePassword);module.exports={router};

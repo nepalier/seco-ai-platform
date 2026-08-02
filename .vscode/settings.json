@@ -1,0 +1,9 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "set": true,
+        "/^node -e \"const \\{ router \\} = require\\('\\./routes/admin'\\); console\\.log\\(JSON\\.stringify\\(router\\.stack\\[0\\]\\.route\\.stack\\.map\\(m => \\(\\{ name: m\\.name, handle: String\\(m\\.handle\\)\\.slice\\(0,80\\) \\}\\)\\), null, 2\\)\\);\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}
