@@ -1,0 +1,24 @@
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+  <div><h1 class="h4 mb-1"><%= categories[filters.category] %></h1><p class="text-body-secondary mb-0"><%= pagination.total %> matching entries<% if(source.modified){ %> · updated <%= new Date(source.modified).toLocaleString() %><% } %></p></div>
+  <a class="btn btn-outline-primary" href="/admin/logs/download?category=<%= filters.category %>&q=<%= encodeURIComponent(filters.search) %>">Download current results</a>
+</div>
+
+<nav class="nav nav-pills gap-2 mb-3" aria-label="Log categories"><% Object.entries(categories).forEach(([key,label])=>{ %><a class="nav-link <%= filters.category===key?'active':'' %>" href="/admin/logs?category=<%= key %>"><%= label %></a><% }) %></nav>
+
+<form class="card card-body border-0 shadow-sm mb-4" method="get" action="/admin/logs" role="search">
+  <input type="hidden" name="category" value="<%= filters.category %>">
+  <div class="input-group"><label class="visually-hidden" for="log-search">Search logs</label><input class="form-control" id="log-search" name="q" value="<%= filters.search %>" maxlength="120" placeholder="Search message, event, provider, IP, or error"><button class="btn btn-primary" type="submit">Search</button><% if(filters.search){ %><a class="btn btn-outline-secondary" href="/admin/logs?category=<%= filters.category %>">Clear</a><% } %></div>
+</form>
+
+<% if(source.truncated){ %><div class="alert alert-warning" role="status">For performance, this view searches and exports only the most recent 5 MB of the active log file.</div><% } %>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th scope="col">Timestamp</th><th scope="col">Level</th><th scope="col">Message</th><th scope="col">Details</th></tr></thead>
+    <tbody>
+      <% if(!entries.length){ %><tr><td colspan="4" class="text-center text-body-secondary py-5">No log entries matched this view.</td></tr><% } %>
+      <% entries.forEach(entry=>{ const badge=entry.level==='error'?'danger':entry.level==='warn'?'warning':entry.level==='debug'?'secondary':'info'; %><tr><td class="text-nowrap small"><%= entry.timestamp||'—' %></td><td><span class="badge text-bg-<%= badge %>"><%= entry.level %></span></td><td class="log-message"><%= entry.message %></td><td><% if(entry.details){ %><details><summary class="small text-primary">View</summary><pre class="log-details mt-2 mb-0"><%= entry.details %></pre></details><% }else{ %><span class="text-body-secondary">—</span><% } %></td></tr><% }) %>
+    </tbody>
+  </table></div>
+  <% if(pagination.pages>1){ %><div class="card-footer bg-white d-flex justify-content-between align-items-center"><small class="text-body-secondary">Page <%= pagination.page %> of <%= pagination.pages %></small><nav aria-label="Log pagination"><ul class="pagination pagination-sm mb-0"><li class="page-item <%= pagination.page===1?'disabled':'' %>"><a class="page-link" href="?category=<%= filters.category %>&q=<%= encodeURIComponent(filters.search) %>&page=<%= pagination.page-1 %>">Previous</a></li><li class="page-item <%= pagination.page===pagination.pages?'disabled':'' %>"><a class="page-link" href="?category=<%= filters.category %>&q=<%= encodeURIComponent(filters.search) %>&page=<%= pagination.page+1 %>">Next</a></li></ul></nav></div><% } %>
+</div>

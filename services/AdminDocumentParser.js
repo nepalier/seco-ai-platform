@@ -1,0 +1,6 @@
+/** PDF, DOCX, and TXT extraction with normalized 800-character chunks. */
+'use strict';const fs=require('node:fs/promises');const {PDFParse}=require('pdf-parse');const mammoth=require('mammoth');
+function normalize(text){return String(text||'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').replace(/[\t \u00A0]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();}
+function chunks(text,size=800,overlap=100){const value=normalize(text);if(!value)return[];const result=[];let start=0;while(start<value.length){let end=Math.min(start+size,value.length);if(end<value.length){const boundary=value.lastIndexOf(' ',end);if(boundary>start+size*.6)end=boundary;}result.push(value.slice(start,end).trim());if(end>=value.length)break;start=Math.max(end-overlap,start+1);}return result.filter(Boolean);}
+async function parse(filePath,extension){let text;if(extension==='.txt')text=await fs.readFile(filePath,'utf8');else if(extension==='.docx')text=(await mammoth.extractRawText({path:filePath})).value;else{const parser=new PDFParse({data:await fs.readFile(filePath)});try{text=(await parser.getText()).text;}finally{await parser.destroy().catch(()=>{});}}return chunks(text);}
+module.exports={parseDocument:parse,normalizeText:normalize,splitChunks:chunks};

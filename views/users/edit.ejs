@@ -1,0 +1,12 @@
+<div class="card border-0 shadow-sm"><div class="card-body p-4">
+  <% if (errors.length) { %><div class="alert alert-danger" role="alert"><ul class="mb-0"><% errors.forEach(error=>{ %><li><%= error %></li><% }) %></ul></div><% } %>
+  <form method="post" action="/admin/users/<%= account.id %>" class="row g-3" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="col-md-6"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" value="<%= values.name||account.name %>" minlength="2" maxlength="120" required></div>
+    <div class="col-md-6"><label class="form-label" for="email">Email</label><input class="form-control" id="email" type="email" name="email" value="<%= values.email||account.email %>" required></div>
+    <div class="col-md-4"><label class="form-label" for="role">Role</label><select class="form-select" id="role" name="roleId" required><% roles.forEach(role=>{ const selected=Number(values.roleId||values.role_id||account.role_id)===Number(role.id); %><option value="<%= role.id %>" <%= selected?'selected':'' %>><%= role.name %></option><% }) %></select></div>
+    <div class="col-md-4"><label class="form-label" for="status">Status</label><select class="form-select" id="status" name="status"><option value="active" <%= (values.status||account.status)==='active'?'selected':'' %>>Active</option><option value="inactive" <%= (values.status||account.status)==='inactive'?'selected':'' %>>Inactive</option></select></div>
+    <div class="col-md-4"><label class="form-label" for="password">New Password</label><input class="form-control" id="password" type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password"><div class="form-text">Leave blank to keep current password.</div></div>
+    <div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit">Save Changes</button><a class="btn btn-outline-secondary" href="/admin/users">Cancel</a></div>
+  </form>
+</div></div>

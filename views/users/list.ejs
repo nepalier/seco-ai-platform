@@ -1,0 +1,53 @@
+<div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+  <form class="d-flex gap-2 flex-grow-1" method="get" action="/admin/users" role="search">
+    <label class="visually-hidden" for="user-search">Search users</label>
+    <input id="user-search" class="form-control" name="q" value="<%= search %>"
+           maxlength="120" placeholder="Search name, email, or role">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+    <% if (search) { %><a class="btn btn-outline-secondary" href="/admin/users">Clear</a><% } %>
+  </form>
+  <a class="btn btn-primary flex-shrink-0" href="/admin/users/create">Create User</a>
+</div>
+
+<% if (notice) { %><div class="alert alert-success" role="status"><%= notice %></div><% } %>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        <% if (!users.length) { %><tr><td colspan="6" class="text-center text-body-secondary py-5">No users found.</td></tr><% } %>
+        <% users.forEach(account => { %>
+          <tr>
+            <td class="fw-semibold"><%= account.name %></td><td><%= account.email %></td><td><%= account.role_name %></td>
+            <td><span class="badge <%= account.status === 'active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= account.status %></span></td>
+            <td><%= new Date(account.created_at).toLocaleDateString() %></td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-2">
+                <a class="btn btn-sm btn-outline-primary" href="/admin/users/<%= account.id %>/edit">Edit</a>
+                <% if (account.id !== user.id) { %>
+                  <form method="post" action="/admin/users/<%= account.id %>/delete">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-white d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+    <small class="text-body-secondary"><%= pagination.total %> users</small>
+    <% if (pagination.pages > 1) { %>
+      <nav aria-label="User pagination"><ul class="pagination pagination-sm mb-0">
+        <li class="page-item <%= pagination.page === 1 ? 'disabled' : '' %>"><a class="page-link" href="?page=<%= pagination.page-1 %>&limit=<%= pagination.limit %>&q=<%= encodeURIComponent(search) %>">Previous</a></li>
+        <% const start=Math.max(1,pagination.page-2), end=Math.min(pagination.pages,pagination.page+2); for(let page=start;page<=end;page+=1){ %>
+          <li class="page-item <%= page===pagination.page?'active':'' %>"><a class="page-link" href="?page=<%= page %>&limit=<%= pagination.limit %>&q=<%= encodeURIComponent(search) %>"><%= page %></a></li>
+        <% } %>
+        <li class="page-item <%= pagination.page === pagination.pages ? 'disabled' : '' %>"><a class="page-link" href="?page=<%= pagination.page+1 %>&limit=<%= pagination.limit %>&q=<%= encodeURIComponent(search) %>">Next</a></li>
+      </ul></nav>
+    <% } %>
+  </div>
+</div>

@@ -1,15 +1,15 @@
-/**
- * Knowledge model definition.
- * @module models/Knowledge
- */
-
-class Knowledge {
-  constructor({ id, title = '', body = '', category = 'general' }) {
-    this.id = id;
-    this.title = title;
-    this.body = body;
-    this.category = category;
-  }
+/** Transactional MySQL model for knowledge documents and chunks. */
+'use strict';const {getPool}=require('../config/database');
+const escapeLike=value=>String(value).replace(/[\\%_]/g,'\\$&');
+class Knowledge{
+ static get pool(){return getPool();}
+ static async categories(){const[rows]=await this.pool.execute('SELECT id,name,slug FROM knowledge_categories WHERE is_active=1 ORDER BY sort_order,name');return rows;}
+ static async categoryExists(id){const[rows]=await this.pool.execute('SELECT id FROM knowledge_categories WHERE id=? AND is_active=1 LIMIT 1',[id]);return rows.length>0;}
+ static async paginate({page=1,limit=20,search='',categoryId=null}={}){const where=[],p=[];if(search){const pattern=`%${escapeLike(search)}%`;where.push(`(d.original_name LIKE ? OR EXISTS(SELECT 1 FROM knowledge_chunks sc WHERE sc.document_id=d.id AND (sc.content LIKE ? OR sc.title LIKE ?)))`);p.push(pattern,pattern,pattern);}if(categoryId){where.push('d.category_id=?');p.push(categoryId);}const clause=where.length?`WHERE ${where.join(' AND ')}`:'';const[rows]=await this.pool.execute(`SELECT d.id,d.original_name,d.mime_type,d.extension,d.file_size,d.chunk_count,d.status,d.created_at,d.updated_at,c.id category_id,c.name category_name,c.slug category_slug FROM knowledge_documents d JOIN knowledge_categories c ON c.id=d.category_id ${clause} ORDER BY d.id DESC LIMIT ? OFFSET ?`,[...p,limit,(page-1)*limit]);const[count]=await this.pool.execute(`SELECT COUNT(*) total FROM knowledge_documents d JOIN knowledge_categories c ON c.id=d.category_id ${clause}`,p);return{documents:rows,total:Number(count[0].total)};}
+ static async findById(id){const[rows]=await this.pool.execute(`SELECT d.id,d.original_name,d.stored_name,d.mime_type,d.extension,d.file_size,d.chunk_count,d.status,d.created_at,d.updated_at,c.id category_id,c.name category_name,c.slug category_slug FROM knowledge_documents d JOIN knowledge_categories c ON c.id=d.category_id WHERE d.id=? LIMIT 1`,[id]);return rows[0]||null;}
+ static async chunks(id){const[rows]=await this.pool.execute('SELECT id,chunk_index,title,content,keywords,character_count,updated_at FROM knowledge_chunks WHERE document_id=? ORDER BY chunk_index',[id]);return rows;}
+ static async createFromUpload(file,categoryId,chunks,uploadedBy,fileHash){const connection=await this.pool.getConnection();try{await connection.beginTransaction();const[result]=await connection.execute(`INSERT INTO knowledge_documents(category_id,original_name,stored_name,storage_path,mime_type,extension,file_size,file_hash,chunk_count,status,uploaded_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)`,[categoryId,file.originalname,file.filename,file.filename,file.mimetype,require('node:path').extname(file.originalname).slice(1).toLowerCase(),file.size,fileHash,chunks.length,'ready',uploadedBy]);for(let offset=0;offset<chunks.length;offset+=100){const batch=chunks.slice(offset,offset+100),marks=batch.map(()=>'(?,?,?,?,?)').join(','),values=batch.flatMap((content,index)=>[result.insertId,offset+index,file.originalname,content,content.length]);await connection.execute(`INSERT INTO knowledge_chunks(document_id,chunk_index,title,content,character_count) VALUES ${marks}`,values);}await connection.commit();return this.findById(result.insertId);}catch(error){await connection.rollback().catch(()=>{});throw error;}finally{connection.release();}}
+ static async update(id,{originalName,categoryId,status,chunks}){const connection=await this.pool.getConnection();try{await connection.beginTransaction();const[found]=await connection.execute('SELECT id FROM knowledge_documents WHERE id=? FOR UPDATE',[id]);if(!found.length){await connection.rollback();return false;}await connection.execute('UPDATE knowledge_documents SET original_name=?,category_id=?,status=? WHERE id=?',[originalName,categoryId,status,id]);if(chunks){await connection.execute('DELETE FROM knowledge_chunks WHERE document_id=?',[id]);for(let offset=0;offset<chunks.length;offset+=100){const batch=chunks.slice(offset,offset+100),marks=batch.map(()=>'(?,?,?,?,?)').join(','),values=batch.flatMap((content,index)=>[id,offset+index,originalName,content,content.length]);await connection.execute(`INSERT INTO knowledge_chunks(document_id,chunk_index,title,content,character_count) VALUES ${marks}`,values);}await connection.execute('UPDATE knowledge_documents SET chunk_count=? WHERE id=?',[chunks.length,id]);}await connection.commit();return true;}catch(error){await connection.rollback().catch(()=>{});throw error;}finally{connection.release();}}
+ static async delete(id){const connection=await this.pool.getConnection();try{await connection.beginTransaction();const[rows]=await connection.execute('SELECT stored_name FROM knowledge_documents WHERE id=? FOR UPDATE',[id]);if(!rows.length){await connection.rollback();return null;}await connection.execute('DELETE FROM knowledge_chunks WHERE document_id=?',[id]);await connection.execute('DELETE FROM knowledge_documents WHERE id=?',[id]);await connection.commit();return rows[0].stored_name;}catch(error){await connection.rollback().catch(()=>{});throw error;}finally{connection.release();}}
 }
-
-module.exports = { Knowledge };
+module.exports={Knowledge};

@@ -1,0 +1,28 @@
+<header class="navbar navbar-expand bg-white border-bottom sticky-top px-3 px-md-4 shadow-sm">
+  <button class="btn btn-outline-primary d-lg-none me-3" type="button"
+          data-bs-toggle="offcanvas" data-bs-target="#adminSidebar"
+          aria-controls="adminSidebar" aria-label="Open navigation">
+    <span aria-hidden="true">&#9776;</span>
+  </button>
+  <div class="navbar-brand mb-0 h1 fs-5 text-truncate"><%= title %></div>
+  <div class="ms-auto dropdown">
+    <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2" type="button"
+            data-bs-toggle="dropdown" aria-expanded="false">
+      <span class="avatar" aria-hidden="true"><%= String(user.name || 'U').charAt(0).toUpperCase() %></span>
+      <span class="d-none d-sm-inline text-start">
+        <span class="d-block fw-semibold"><%= user.name %></span>
+        <small class="text-body-secondary"><%= user.role.name %></small>
+      </span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+      <li><a class="dropdown-item" href="/admin/profile">Profile</a></li>
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <form action="/admin/logout" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="dropdown-item text-danger" type="submit">Logout</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</header>

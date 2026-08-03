@@ -1,0 +1,24 @@
+<% if(notice){ %><div class="alert alert-success" role="status"><%= notice %></div><% } %>
+<% if(errors.length){ %><div class="alert alert-danger" role="alert"><h2 class="h6">Please correct the following:</h2><ul class="mb-0"><% errors.forEach(item=>{ %><li><%= item %></li><% }) %></ul></div><% } %>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <form class="card border-0 shadow-sm" method="post" action="/admin/settings" novalidate>
+      <div class="card-header bg-white"><h1 class="h5 mb-0">Platform Configuration</h1></div>
+      <div class="card-body p-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="companyName">Company Name</label><input class="form-control" id="companyName" name="companyName" value="<%= settings.companyName||'' %>" minlength="2" maxlength="160" required></div>
+          <div class="col-md-6"><label class="form-label" for="email">Email</label><input class="form-control" id="email" type="email" name="email" value="<%= settings.email||'' %>" maxlength="254" autocomplete="email" required></div>
+          <div class="col-md-6"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" type="tel" name="phone" value="<%= settings.phone||'' %>" maxlength="30" autocomplete="tel" placeholder="+977 1 555 0123"></div>
+          <div class="col-md-6"><label class="form-label" for="theme">Theme</label><select class="form-select" id="theme" name="theme" required><% themes.forEach(theme=>{ %><option value="<%= theme %>" <%= settings.theme===theme?'selected':'' %>><%= theme.charAt(0).toUpperCase()+theme.slice(1) %></option><% }) %></select></div>
+          <div class="col-12"><label class="form-label" for="logo">Logo</label><input class="form-control" id="logo" type="text" name="logo" value="<%= settings.logo||'' %>" maxlength="2048" placeholder="https://example.com/logo.svg or /images/logo.svg"><div class="form-text">Use an HTTP(S) URL or a root-relative path to an uploaded asset.</div></div>
+          <div class="col-12"><label class="form-label" for="workingHours">Working Hours</label><input class="form-control" id="workingHours" name="workingHours" value="<%= settings.workingHours||'' %>" maxlength="120" placeholder="Sunday–Friday, 9:00 AM–5:00 PM"></div>
+          <div class="col-12"><label class="form-label" for="welcomeMessage">Welcome Message</label><textarea class="form-control" id="welcomeMessage" name="welcomeMessage" rows="5" maxlength="2000"><%= settings.welcomeMessage||'' %></textarea><div class="form-text">Shown to visitors when they begin a new conversation.</div></div>
+        </div>
+      </div>
+      <div class="card-footer bg-white d-flex gap-2"><button class="btn btn-primary" type="submit">Save General Settings</button><a class="btn btn-outline-secondary" href="/admin">Cancel</a></div>
+    </form>
+  </div>
+  <div class="col-xl-4"><aside class="card border-0 shadow-sm"><div class="card-body"><h2 class="h6">Configuration scope</h2><p class="text-body-secondary mb-0">These values control the customer-facing identity and availability information. Changes are recorded with the administrator who made them.</p></div></aside></div>
+</div>
