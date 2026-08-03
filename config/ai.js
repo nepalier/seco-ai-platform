@@ -33,6 +33,12 @@ function requiredString(name) {
   return value.trim();
 }
 
+/** Read an optional secret without preventing non-AI parts of the app from starting. */
+function optionalString(name) {
+  const value = process.env[name];
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 /**
  * Read and validate a required finite number.
  *
@@ -70,15 +76,15 @@ if (!SUPPORTED_PROVIDERS.includes(defaultProvider)) {
 /** Provider credentials and model selection. */
 const providerConfig = Object.freeze({
   openai: Object.freeze({
-    apiKey: requiredString('OPENAI_API_KEY'),
+    apiKey: optionalString('OPENAI_API_KEY'),
     model: process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini',
   }),
   gemini: Object.freeze({
-    apiKey: requiredString('GOOGLE_API_KEY'),
+    apiKey: optionalString('GOOGLE_API_KEY'),
     model: process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
   }),
   claude: Object.freeze({
-    apiKey: requiredString('ANTHROPIC_API_KEY'),
+    apiKey: optionalString('ANTHROPIC_API_KEY'),
     model: process.env.ANTHROPIC_MODEL?.trim() || 'claude-3-5-haiku-latest',
   }),
 });
