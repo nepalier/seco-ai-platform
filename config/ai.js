@@ -40,18 +40,20 @@ function optionalString(name) {
 }
 
 /**
- * Read and validate a required finite number.
+ * Read and validate a finite number, using a deployment-safe default when unset.
  *
  * @param {string} name Environment variable name.
- * @param {object} limits Validation limits.
+ * @param {object} limits Validation limits and default.
  * @param {number} limits.min Inclusive minimum.
  * @param {number} limits.max Inclusive maximum.
  * @param {boolean} [limits.integer=false] Require an integer.
+ * @param {number} limits.defaultValue Value used when the variable is unset.
  * @returns {number} Validated number.
  * @throws {Error} When the value is missing, malformed, or outside its range.
  */
-function requiredNumber(name, { min, max, integer = false }) {
-  const rawValue = requiredString(name);
+function configuredNumber(name, { min, max, integer = false, defaultValue }) {
+  const configuredValue = optionalString(name);
+  const rawValue = configuredValue || String(defaultValue);
   const value = Number(rawValue);
 
   if (!Number.isFinite(value) || (integer && !Number.isInteger(value))) {
@@ -65,7 +67,7 @@ function requiredNumber(name, { min, max, integer = false }) {
   return value;
 }
 
-const defaultProvider = requiredString('DEFAULT_AI_PROVIDER').toLowerCase();
+const defaultProvider = (optionalString('DEFAULT_AI_PROVIDER') || 'openai').toLowerCase();
 
 if (!SUPPORTED_PROVIDERS.includes(defaultProvider)) {
   throw new Error(
@@ -96,9 +98,15 @@ const aiConfig = Object.freeze({
     defaultProvider,
     ...SUPPORTED_PROVIDERS.filter((provider) => provider !== defaultProvider),
   ]),
-  timeoutMs: requiredNumber('AI_TIMEOUT', { min: 1000, max: 120000, integer: true }),
-  maxTokens: requiredNumber('MAX_TOKENS', { min: 1, max: 32768, integer: true }),
-  temperature: requiredNumber('TEMPERATURE', { min: 0, max: 2 }),
+  timeoutMs: configuredNumber('AI_TIMEOUT', {
+    min: 1000, max: 120000, integer: true, defaultValue: 30000,
+  }),
+  maxTokens: configuredNumber('MAX_TOKENS', {
+    min: 1, max: 32768, integer: true, defaultValue: 2048,
+  }),
+  temperature: configuredNumber('TEMPERATURE', {
+    min: 0, max: 2, defaultValue: 0.3,
+  }),
   contextTokens: Number(process.env.AI_CONTEXT_TOKENS || 4000),
   cacheTtlSeconds: Number(process.env.AI_CACHE_TTL || 3600),
   providers: providerConfig,
